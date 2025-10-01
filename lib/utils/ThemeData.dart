@@ -26,13 +26,7 @@ final ThemeData appTheme = ThemeData(
     ),
     iconTheme: IconThemeData(color: Colors.white),
   ),
-  cardTheme: CardTheme(
-    color: AppColors.color2,
-    elevation: 10,
-    shadowColor: AppColors.color5.withOpacity(0.4),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    margin: EdgeInsets.zero,
-  ),
+  
 
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(

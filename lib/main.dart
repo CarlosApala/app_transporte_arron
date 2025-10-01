@@ -1,21 +1,25 @@
 import 'package:app_transporte/core/dependency_injection.dart';
-import 'package:app_transporte/data/datasources/linea_id_remote_data_source.dart';
-import 'package:app_transporte/data/datasources/location_data_source.dart';
-import 'package:app_transporte/data/repositories/gps_data_source_impl.dart';
-import 'package:app_transporte/data/repositories/linea_id_repository_impl.dart';
-import 'package:app_transporte/data/repositories/location_repository_implement.dart';
-import 'package:app_transporte/domain/usecases/get_linea_by_id.dart';
-import 'package:app_transporte/domain/usecases/get_user_location_usecase.dart';
-import 'package:app_transporte/presentation/bloc/bloc/linea_id_bloc.dart';
-import 'package:app_transporte/presentation/bloc/gps_bloc/gps_bloc.dart';
+import 'package:app_transporte/features/func_principal/data/datasources/linea_id_remote_data_source.dart';
+import 'package:app_transporte/features/func_principal/data/datasources/obtner_ubicaciones_conductores_data_source.dart';
+import 'package:app_transporte/features/func_principal/data/datasources/ubicaciones_remote_data_source.dart';
+import 'package:app_transporte/features/func_principal/data/repositories/enviar_ubicacion_repository_implement.dart';
+import 'package:app_transporte/features/func_principal/data/repositories/linea_id_repository_impl.dart';
+import 'package:app_transporte/features/func_principal/data/repositories/ubicaciones_repository.dart';
+import 'package:app_transporte/features/func_principal/domain/usecases/enviar_ubicacion_use_case.dart';
+import 'package:app_transporte/features/func_principal/domain/usecases/get_linea_by_id.dart';
+import 'package:app_transporte/features/func_principal/domain/usecases/get_ubicaciones_actualizadas.dart';
+import 'package:app_transporte/features/func_principal/presentation/bloc/bloc/linea_id_bloc.dart';
+import 'package:app_transporte/features/func_principal/presentation/bloc/enviar_ubi_conductores/enviar_ubi_conductores_bloc.dart';
+import 'package:app_transporte/features/func_principal/presentation/bloc/obtener_ub_conductores/obtener_ub_conductores_bloc.dart';
 
-import 'package:app_transporte/presentation/screen/InicioScreen.dart';
-import 'package:app_transporte/presentation/screen/UbicacionesMapPage.dart';
-import 'package:app_transporte/presentation/screen/auth/Login.dart';
+import 'package:app_transporte/features/func_principal/presentation/screen/auth/Login.dart';
+import 'package:app_transporte/features/obtener_ruta_optima/data/datasources/ruta_optima_datasource.dart';
+import 'package:app_transporte/features/obtener_ruta_optima/data/repositories/ruta_repository_impl.dart';
+import 'package:app_transporte/features/obtener_ruta_optima/domain/usecases/get_ruta.dart';
+import 'package:app_transporte/features/obtener_ruta_optima/presentation/bloc/obtener_ruta_optima_bloc.dart';
 import 'package:app_transporte/utils/colors.dart';
 import 'package:app_transporte/utils/config_red.dart';
 import 'package:flutter/material.dart';
-import 'package:app_transporte/presentation/screen/UserProfileScreen.dart';
 
 import 'package:app_transporte/welcome_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,11 +46,28 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(
           create:
-              (_) => GpsBloc(
-                GetUserLocationUseCase(
-                  LocationRepositoryImpl(LocationDataSourceImpl()),
-                  GpsDataSourceImpl(),
+              (_) => UbicacionConductoresBloc(
+                enviarUbicacionUseCase: EnviarUbicacion(
+                  EnviarUbicacionRepositoryImplement(
+                    remoteDataSource: EnviarUbicacionRemoteDataSourceImpl(
+                      Supabase.instance.client,
+                    ),
+                  ),
                 ),
+              ),
+        ),
+        BlocProvider(
+          create:
+              (_) => UbicacionesBloc(
+                getUbicacionesActualizadas: ObtenerUbiConducoresUseCase(
+                  ObtenerUbiConductoresRepositoryImpl(
+                    remoteDataSource: ObtenerUbiConductorRemoteDataSourceImpl(
+                      Supabase.instance.client,
+                    ),
+                  ),
+                
+                ),
+                getRuta: GetRuta(RutaRepositoryImpl(dataSource: RutaDataSourceMock()))
               ),
         ),
         BlocProvider(
@@ -56,6 +77,14 @@ class MyApp extends StatelessWidget {
                   LineaIdRepositoryImpl(
                     remoteDataSource: LineaIdRemoteDataSourceMock(),
                   ),
+                ),
+              ),
+        ),
+        BlocProvider(
+          create:
+              (_) => ObtenerRutaOptimaBloc(
+                getRuta: GetRuta(
+                  RutaRepositoryImpl(dataSource: RutaDataSourceMock()),
                 ),
               ),
         ),
@@ -87,14 +116,7 @@ class MyApp extends StatelessWidget {
             ),
             iconTheme: IconThemeData(color: Colors.white),
           ),
-          cardTheme: CardTheme(
-            color: AppColors.color5,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: EdgeInsets.zero,
-          ),
+
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
               foregroundColor: Colors.white,
@@ -167,10 +189,7 @@ class MyApp extends StatelessWidget {
           switch (settings.name) {
             case '/':
               return MaterialPageRoute(builder: (_) => const WelcomeScreen());
-            case '/perfil':
-              return MaterialPageRoute(
-                builder: (_) => const UserProfileScreen(),
-              );
+
             case '/login':
               return MaterialPageRoute(builder: (_) => const LoginPage());
             default:

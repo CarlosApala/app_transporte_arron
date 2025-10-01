@@ -1,4 +1,4 @@
-import 'package:app_transporte/presentation/component/dialog_utils.dart';
+import 'package:app_transporte/features/func_principal/presentation/component/dialog_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart' as geo;
 import 'package:permission_handler/permission_handler.dart';

@@ -1,4 +1,4 @@
-import 'package:app_transporte/presentation/bloc/bloc/linea_id_bloc.dart';
+import 'package:app_transporte/features/func_principal/presentation/bloc/bloc/linea_id_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
